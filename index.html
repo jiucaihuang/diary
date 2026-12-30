@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="投资日记">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0f1218">
+<title>投资日记</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#0f1218;--card:#181d26;--card2:#212836;--line:#2a3140;
+  --txt:#e9ecf1;--sub:#8b93a1;--main:#e0563f;--up:#e8554d;--down:#2fa84f;--gold:#d6a84f;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--txt);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none;
+}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit;font-family:inherit}
+button{cursor:pointer}
+.hd{
+  position:sticky;top:0;z-index:20;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:rgba(15,18,24,.92);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.hd-t{font-size:19px;font-weight:600;letter-spacing:.3px}
+main{padding:14px 16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin-bottom:11px;transition:transform .12s}
+.card:active{transform:scale(.988)}
+.c-top{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px;color:var(--sub)}
+.badge{font-size:11px;padding:2px 7px;border-radius:6px;font-weight:600;letter-spacing:.2px}
+.b-diary{background:rgba(214,168,79,.14);color:#d6a84f}
+.b-analysis{background:rgba(96,148,255,.15);color:#7aa8ff}
+.b-trade{background:rgba(224,86,63,.15);color:#f0705a}
+.c-date{font-variant-numeric:tabular-nums}
+.c-h{font-size:15.5px;font-weight:600;margin-bottom:5px;line-height:1.45}
+.c-b{font-size:13.5px;color:#b6bdc9;line-height:1.55}
+.c-b.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{font-size:11px;color:#8b93a1;background:rgba(255,255,255,.05);border:1px solid var(--line);padding:2px 7px;border-radius:20px;font-variant-numeric:tabular-nums}
+.n-up{color:var(--up)}
+.n-down{color:var(--down)}
+.searchbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.searchbar input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;font-size:14px}
+.searchbar input:focus{border-color:#3a4456}
+.chiprow{display:flex;gap:7px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--sub);border-radius:20px;padding:6px 13px;font-size:12.5px;white-space:nowrap}
+.chip.on{background:rgba(224,86,63,.16);border-color:rgba(224,86,63,.5);color:#f08570}
+.empty{text-align:center;padding:44px 20px;color:var(--sub)}
+.empty .big{font-size:36px;margin-bottom:12px;opacity:.55}
+.empty h3{margin:0 0 8px;font-size:16px;color:#cfd5df;font-weight:600}
+.empty p{margin:0;font-size:13.5px;line-height:1.75}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px}
+.stat .k{font-size:11.5px;color:var(--sub);margin-bottom:6px;line-height:1.4}
+.stat .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--sub);margin:0 0 10px}
+.fab{
+  position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:25;
+  width:54px;height:54px;border-radius:50%;border:0;color:#fff;font-size:27px;line-height:1;
+  background:linear-gradient(135deg,#f0705a,#d0422b);
+  box-shadow:0 8px 24px rgba(224,86,63,.35);display:flex;align-items:center;justify-content:center;
+  padding-bottom:2px;
+}
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
+  background:rgba(24,28,36,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar button{
+  flex:1;background:none;border:0;color:var(--sub);font-size:11px;padding:9px 0 7px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.tabbar button.on{color:var(--main)}
+.tabbar svg{width:22px;height:22px}
+.mask{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;opacity:0;transition:opacity .18s}
+.mask.on{opacity:1}
+.sheet{
+  width:100%;background:#151a22;border-radius:20px 20px 0 0;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  transform:translateY(20px);transition:transform .22s cubic-bezier(.22,.8,.3,1);
+  border-top:1px solid #2d3444;
+}
+.mask.on .sheet{transform:none}
+.sheet-hd{
+  position:sticky;top:0;z-index:2;background:#151a22;display:flex;align-items:center;justify-content:space-between;
+  padding:13px 18px;border-bottom:1px solid var(--line);
+}
+.sheet-hd b{font-size:16px;font-weight:600}
+.sheet-hd button{background:none;border:0;color:var(--sub);font-size:14px;padding:4px 2px}
+form{padding:15px 18px 0}
+.f{display:block;margin-bottom:14px}
+.fl{display:block;font-size:12.5px;color:var(--sub);margin-bottom:6px;font-weight:500}
+.f input[type=text],.f input[type=date],.f input[type=number],.f textarea,.f select{
+  width:100%;background:#0f141c;border:1px solid var(--line);border-radius:11px;padding:11px 12px;
+  outline:none;font-size:15px;color:var(--txt);-webkit-appearance:none;appearance:none;
+}
+.f textarea{min-height:88px;resize:vertical;line-height:1.6}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:#4a5670;background:#101722}
+.f select{
+  padding-right:34px;background-repeat:no-repeat;background-position:right 12px center;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b93a1' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.submit{
+  width:100%;background:linear-gradient(135deg,#f0705a,#d0422b);border:0;color:#fff;font-weight:600;
+  border-radius:12px;padding:14px;font-size:16px;margin:4px 0 10px;
+}
+.del-btn{width:100%;background:none;border:1px solid rgba(232,85,77,.35);color:#e8554d;border-radius:12px;padding:12px;font-size:14px;margin-bottom:10px}
+.tip{font-size:12px;color:#6f7a8c;padding:0 0 8px;line-height:1.6}
+.newmenu{padding:14px 18px 6px}
+.newmenu button{
+  display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:15px 16px;margin-bottom:10px;font-size:15.5px;font-weight:600;
+}
+.newmenu button span{display:block;font-size:12.5px;color:var(--sub);font-weight:400;margin-top:4px;line-height:1.5}
+.btn-row{display:flex;gap:10px;margin-top:12px}
+.btn2{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px;font-size:13.5px;color:#cfd5df}
+.btn2.danger{color:#e8554d;border-color:rgba(232,85,77,.3)}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-t" id="hdTitle">日志</div>
+</header>
+
+<main id="view"></main>
+
+<button class="fab" id="fab" aria-label="新建">＋</button>
+
+<nav class="tabbar" id="tabbar">
+  <button data-view="timeline" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5A2 2 0 0 1 6 3h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h7M8 11h7"/></svg>
+    日志
+  </button>
+  <button data-view="stocks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9M9 20V5M14 20v-7M19 20V11"/></svg>
+    个股
+  </button>
+  <button data-view="trades">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V5M7 5L3.5 8.5M7 5l3.5 3.5"/><path d="M17 4v15M17 19l-3.5-3.5M17 19l3.5-3.5"/></svg>
+    交易
+  </button>
+  <button data-view="me">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-3.9 3.6-6.6 7.2-6.6s6.6 2.7 7.2 6.6"/></svg>
+    我的
+  </button>
+</nav>
+
+<input type="file" id="impFile" accept="application/json,.json" hidden>
+
+<script>
+(function(){
+'use strict';
+
+var KEY='stockdiary.v1';
+var TYPES={diary:'日记',analysis:'个股',trade:'交易'};
+
+function $(s){return document.querySelector(s);}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function n(v){var x=parseFloat(v);return isFinite(x)?x:0;}
+function money(x){var v=Math.round(x*100)/100;return v.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function clip(s,len){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>len?s.slice(0,len)+'…':s;}
+function sel(v,cur){return String(v)===String(cur)?' selected':'';}
+function field(label,inner){return '<label class="f"><span class="fl">'+label+'</span>'+inner+'</label>';}
+
+function loadDb(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){var o=JSON.parse(raw);if(o&&Array.isArray(o.items))return o;}
+  }catch(e){}
+  return {items:[],v:1};
+}
+function saveDb(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));}
+  catch(e){alert('保存失败：手机存储空间可能不足，请先导出备份并清理。');}
+}
+
+var db=loadDb();
+var state={view:'timeline',q:'',tag:''};
+
+/* ---------- 数据筛选 ---------- */
+function allTags(){
+  var s={},out=[];
+  db.items.forEach(function(it){(it.tags||[]).forEach(function(t){if(!s[t]){s[t]=1;out.push(t);}});});
+  return out.slice(0,24);
+}
+function sortedItems(list){
+  return list.slice().sort(function(a,b){
+    if(a.date!==b.date)return a.date<b.date?1:-1;
+    return (b.createdAt||0)-(a.createdAt||0);
+  });
+}
+function filtered(){
+  var list=db.items.slice();
+  if(state.q){
+    var q=state.q.toLowerCase();
+    list=list.filter(function(it){return JSON.stringify(it).toLowerCase().indexOf(q)>-1;});
+  }
+  if(state.tag){
+    list=list.filter(function(it){return (it.tags||[]).indexOf(state.tag)>-1;});
+  }
+  return sortedItems(list);
+}
+
+/* ---------- 卡片 ---------- */
+function cardHtml(it){
+  var t=it.type;
+  var tagsHtml=(it.tags||[]).length?'<div class="c-tags">'+it.tags.map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join('')+'</div>':'';
+  var moodHtml='',head='',body='';
+
+  if(t==='diary'){
+    if(it.mood)moodHtml='<span class="tag">温度 '+esc(it.mood)+'/5</span>';
+    head='<div class="c-h">'+esc(clip(it.market,30)||'投资日记')+'</div>';
+    var sum=[it.action,it.plan].filter(Boolean).join(' · ');
+    body='<div class="c-b clamp">'+esc(sum||'—')+'</div>';
+  }else if(t==='analysis'){
+    var st=it.stance||'观望';
+    var stCls=st==='看多'?'n-up':(st==='看空'?'n-down':'');
+    head='<div class="c-h"><span class="'+stCls+'">'+esc(st)+'</span> '+esc(it.name||'未命名')+' <span style="color:#8b93a1;font-weight:400;font-size:13px">'+esc(it.code||'')+'</span></div>';
+    var lv=[];
+    if(n(it.support))lv.push('支撑 '+n(it.support));
+    if(n(it.resistance))lv.push('压力 '+n(it.resistance));
+    if(n(it.target))lv.push('目标 '+n(it.target));
+    body='<div class="c-b clamp">'+esc(it.thesis||'')+'</div>';
+    if(lv.length)body+='<div class="c-tags">'+lv.map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join('')+'</div>';
+  }else{
+    var isSell=it.side==='sell';
+    var sideTxt=isSell?'卖出':'买入';
+    var sideCls=isSell?'n-down':'n-up';
+    var amt=n(it.price)*n(it.qty);
+    var pnlHtml='';
+    if(isSell&&n(it.cost)>0){
+      var p=(n(it.price)-n(it.cost))*n(it.qty)-n(it.fee);
+      pnlHtml='<span class="tag '+(p>=0?'n-up':'n-down')+'">'+(p>=0?'+':'')+money(p)+'</span>';
+    }
+    head='<div class="c-h"><span class="'+sideCls+'">'+sideTxt+'</span> '+esc(it.name||'未命名')+' <span style="color:#8b93a1;font-weight:400;font-size:13px">'+esc(it.code||'')+'</span></div>';
+    body='<div class="c-b">¥'+money(n(it.price))+' × '+n(it.qty)+' 股 ＝ ¥'+money(amt)+(pnlHtml?' '+pnlHtml:'')+'</div>';
+    if(it.reason)body+='<div class="c-b clamp" style="margin-top:5px">'+esc(it.reason)+'</div>';
+  }
+
+  return '<div class="card" data-act="open" data-id="'+it.id+'">'+
+    '<div class="c-top"><span class="badge b-'+t+'">'+TYPES[t]+'</span><span class="c-date">'+esc(it.date)+'</span>'+moodHtml+'</div>'+
+    head+body+tagsHtml+'</div>';
+}
+function emptyHtml(title,desc){
+  return '<div class="empty"><div class="big">📈</div><h3>'+title+'</h3><p>'+desc+'</p></div>';
+}
+function listHtml(items){
+  if(!items.length){
+    if(state.q||state.tag)return emptyHtml('没有匹配的记录','换个关键词，或者点上面的“全部”清除筛选。');
+    return emptyHtml('还没有记录','点右下角的 ＋ 写今天的复盘。<br>就记三件事：市场怎么看、个股怎么看、买卖为什么。');
+  }
+  return items.map(cardHtml).join('');
+}
+
+/* ---------- 视图 ---------- */
+function viewTimeline(){
+  var tags=allTags();
+  var h='<div class="searchbar"><input id="q" type="search" inputmode="search" placeholder="搜索代码 / 名称 / 理由 / 观点" value="'+esc(state.q)+'"></div>';
+  if(tags.length){
+    h+='<div class="chiprow"><button class="chip '+(state.tag?'':'on')+'" data-act="tag" data-tag="">全部</button>';
+    h+=tags.map(function(t){return '<button class="chip '+(state.tag===t?'on':'')+'" data-act="tag" data-tag="'+esc(t)+'">'+esc(t)+'</button>';}).join('');
+    h+='</div>';
+  }
+  h+='<div id="list">'+listHtml(filtered())+'</div>';
+  return h;
+}
+function viewStocks(){
+  var list=sortedItems(db.items.filter(function(i){return i.type==='analysis';}));
+  var codes={},cnt=0;
+  list.forEach(function(i){var k=i.code||i.name;if(k&&!codes[k]){codes[k]=1;cnt++;}});
+  var h=cnt?'<div class="hint">共 '+list.length+' 条分析 · '+cnt+' 只标的</div>':'';
+  h+='<div id="list">'+(list.length?list.map(cardHtml).join(''):emptyHtml('还没有个股分析','点右下角 ＋ → 个股分析。<br>把看多/看空的逻辑、关键价位、什么情况下认错，都写下来。'))+'</div>';
+  return h;
+}
+function viewTrades(){
+  var list=sortedItems(db.items.filter(function(i){return i.type==='trade';}));
+  var sells=list.filter(function(t){return t.side==='sell'&&n(t.cost)>0;});
+  var pnls=sells.map(function(t){return (n(t.price)-n(t.cost))*n(t.qty)-n(t.fee);});
+  var total=pnls.reduce(function(a,b){return a+b;},0);
+  var win=pnls.filter(function(x){return x>0;}).length;
+  var h='<div class="stat-grid">'+
+    '<div class="stat"><div class="k">累计盈亏（已平仓 '+sells.length+' 笔）</div><div class="v '+(total>=0?'n-up':'n-down')+'">'+(total>=0?'+':'')+money(total)+'</div></div>'+
+    '<div class="stat"><div class="k">胜率</div><div class="v">'+(sells.length?Math.round(win/sells.length*100)+'%':'—')+'</div></div>'+
+    '</div>';
+  h+='<div id="list">'+(list.length?list.map(cardHtml).join(''):emptyHtml('还没有交易记录','每笔买卖都记下理由——这是这个日记本最值钱的地方。<br>半年后回看，你就知道钱是怎么赚的、又是怎么亏的。'))+'</div>';
+  return h;
+}
+function viewMe(){
+  var items=db.items;
+  var d=items.filter(function(i){return i.type==='diary';}).length;
+  var a=items.filter(function(i){return i.type==='analysis';}).length;
+  var t=items.filter(function(i){return i.type==='trade';}).length;
+  var sells=items.filter(function(i){return i.type==='trade'&&i.side==='sell'&&n(i.cost)>0;});
+  var pnls=sells.map(function(x){return (n(x.price)-n(x.cost))*n(x.qty)-n(x.fee);});
+  var total=pnls.reduce(function(s,x){return s+x;},0);
+  var win=pnls.filter(function(x){return x>0;}).length;
+  var avg=pnls.length?total/pnls.length:0;
+  var best=pnls.length?Math.max.apply(null,pnls):0;
+  var last=items.length?sortedItems(items)[0].date:'—';
+
+  var h='<div class="stat-grid">'+
+    '<div class="stat"><div class="k">总记录</div><div class="v">'+items.length+'</div></div>'+
+    '<div class="stat"><div class="k">最近一条</div><div class="v" style="font-size:15px">'+esc(last)+'</div></div>'+
+    '<div class="stat"><div class="k">投资日记</div><div class="v">'+d+'</div></div>'+
+    '<div class="stat"><div class="k">个股分析</div><div class="v">'+a+'</div></div>'+
+    '<div class="stat"><div class="k">交易记录</div><div class="v">'+t+'</div></div>'+
+    '<div class="stat"><div class="k">已平仓</div><div class="v">'+pnls.length+'</div></div>'+
+    '</div>';
+
+  h+='<div class="stat-grid">'+
+    '<div class="stat"><div class="k">累计盈亏</div><div class="v '+(total>=0?'n-up':'n-down')+'">'+(total>=0?'+':'')+money(total)+'</div></div>'+
+    '<div class="stat"><div class="k">胜率</div><div class="v">'+(pnls.length?Math.round(win/pnls.length*100)+'%':'—')+'</div></div>'+
+    '<div class="stat"><div class="k">平均每笔</div><div class="v '+(avg>=0?'n-up':'n-down')+'">'+(avg>=0?'+':'')+money(avg)+'</div></div>'+
+    '<div class="stat"><div class="k">最佳单笔</div><div class="v n-up">'+(best>0?'+':'')+money(best)+'</div></div>'+
+    '</div>';
+
+  h+='<div class="card"><div class="c-h">数据备份</div>'+
+     '<div class="c-b">数据只存在这台手机上，不会上传任何服务器。换手机、清缓存、卸载浏览器都会导致丢失，建议每周导出一次。</div>'+
+     '<div class="btn-row"><button class="btn2" data-act="export">导出备份</button><button class="btn2" data-act="import">导入恢复</button></div></div>';
+
+  h+='<div class="card"><div class="c-h">怎么用最有效</div>'+
+     '<div class="c-b">1. 每天收盘后写一条投资日记：指数位置、量能、板块强弱。<br>'+
+     '2. 买之前先写个股分析：逻辑、关键价位、什么情况下认错。<br>'+
+     '3. 每笔交易必须写理由，尤其是“计划内”还是“冲动”。<br>'+
+     '4. 卖出后回来补复盘，这是唯一能让你进步的环节。</div></div>';
+
+  h+='<div class="card"><div class="c-h">危险操作</div>'+
+     '<div class="c-b">清空会删除这台手机上的全部记录，不可恢复。请先导出备份。</div>'+
+     '<div class="btn-row"><button class="btn2 danger" data-act="clear">清空全部数据</button></div></div>';
+
+  h+='<div style="text-align:center;color:#4d5666;font-size:11.5px;padding:6px 0 20px">投资日记 · 本地存储版 v1</div>';
+  return h;
+}
+function render(){
+  var map={timeline:'日志',stocks:'个股',trades:'交易',me:'我的'};
+  $('#hdTitle').textContent=map[state.view]||'日志';
+  var v=$('#view');
+  if(state.view==='timeline')v.innerHTML=viewTimeline();
+  else if(state.view==='stocks')v.innerHTML=viewStocks();
+  else if(state.view==='trades')v.innerHTML=viewTrades();
+  else v.innerHTML=viewMe();
+  var tabs=document.querySelectorAll('.tabbar button');
+  for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle('on',tabs[i].dataset.view===state.view);
+  $('#fab').style.display=(state.view==='me')?'none':'flex';
+  window.scrollTo(0,0);
+}
+
+/* ---------- 弹层 ---------- */
+function openSheet(html){
+  var d=document.createElement('div');
+  d.className='mask';d.id='mask';
+  d.innerHTML='<div class="sheet">'+html+'</div>';
+  document.body.appendChild(d);
+  document.body.classList.add('lock');
+  requestAnimationFrame(function(){d.classList.add('on');});
+  d.addEventListener('click',function(e){if(e.target===d)closeSheet();});
+}
+function closeSheet(){
+  var m=document.getElementById('mask');
+  if(!m)return;
+  m.classList.remove('on');
+  document.body.classList.remove('lock');
+  setTimeout(function(){if(m.parentNode)m.parentNode.removeChild(m);},190);
+}
+function toast(msg){
+  var d=document.createElement('div');
+  d.textContent=msg;
+  d.style.cssText='position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(44,50,64,.97);color:#fff;padding:10px 18px;border-radius:20px;font-size:13.5px;z-index:99;white-space:nowrap';
+  document.body.appendChild(d);
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},1600);
+}
+
+/* ---------- 新建菜单 ---------- */
+function openNewMenu(){
+  openSheet(
+    '<div class="sheet-hd"><b>记一笔</b><button type="button" data-act="close">取消</button></div>'+
+    '<div class="newmenu">'+
+      '<button type="button" data-act="new" data-type="diary">📓 投资日记<span>市场观察 · 今日操作 · 明日计划</span></button>'+
+      '<button type="button" data-act="new" data-type="analysis">📊 个股分析<span>观点 · 逻辑 · 关键价位 · 失效条件</span></button>'+
+      '<button type="button" data-act="new" data-type="trade">🔄 交易记录<span>买卖理由 · 价格数量 · 事后复盘</span></button>'+
+    '</div>'
+  );
+}
+
+/* ---------- 表单 ---------- */
+function openForm(type,id){
+  var it=id?db.items.filter(function(x){return x.id===id;})[0]:null;
+  var data=it?JSON.parse(JSON.stringify(it)):{type:type,date:today(),tags:[],side:'buy',mood:3,disc:3};
+  var tagsText=(data.tags||[]).join('，');
+  var fields='';
+
+  if(type==='diary'){
+    fields=
+      field('日期','<input type="date" name="date" value="'+esc(data.date)+'" required>')+
+      field('市场温度','<select name="mood">'+
+        '<option value="1"'+sel(1,data.mood)+'>1 · 冰点</option>'+
+        '<option value="2"'+sel(2,data.mood)+'>2 · 低迷</option>'+
+        '<option value="3"'+sel(3,data.mood)+'>3 · 正常</option>'+
+        '<option value="4"'+sel(4,data.mood)+'>4 · 活跃</option>'+
+        '<option value="5"'+sel(5,data.mood)+'>5 · 亢奋</option>'+
+        '</select>')+
+      field('市场与大盘观察','<textarea name="market" placeholder="指数位置、量能变化、板块轮动、情绪、外部消息…">'+esc(data.market||'')+'</textarea>')+
+      field('今日操作与理由','<textarea name="action" placeholder="今天动了什么？为什么动？没动又是为什么？">'+esc(data.action||'')+'</textarea>')+
+      field('明日计划与纪律','<textarea name="plan" placeholder="明天关注什么、什么价位做什么、哪些事绝对不做">'+esc(data.plan||'')+'</textarea>')+
+      field('纪律自评','<select name="disc">'+
+        '<option value="1"'+sel(1,data.disc)+'>1 · 全乱了</option>'+
+        '<option value="2"'+sel(2,data.disc)+'>2 · 有情绪单</option>'+
+        '<option value="3"'+sel(3,data.disc)+'>3 · 基本按计划</option>'+
+        '<option value="4"'+sel(4,data.disc)+'>4 · 严格按计划</option>'+
+        '<option value="5"'+sel(5,data.disc)+'>5 · 计划外一分没动</option>'+
+        '</select>')+
+      field('标签','<input type="text" name="tags" placeholder="逗号分隔，如：缠论，光伏，复盘" value="'+esc(tagsText)+'">');
+  }else if(type==='analysis'){
+    fields=
+      field('日期','<input type="date" name="date" value="'+esc(data.date)+'" required>')+
+      '<div class="row2">'+
+        field('代码','<input type="text" name="code" inputmode="numeric" maxlength="8" placeholder="600519" value="'+esc(data.code||'')+'">')+
+        field('名称','<input type="text" name="name" placeholder="贵州茅台" value="'+esc(data.name||'')+'">')+
+      '</div>'+
+      field('当前观点','<select name="stance">'+
+        '<option value="看多"'+sel('看多',data.stance)+'>看多</option>'+
+        '<option value="看空"'+sel('看空',data.stance)+'>看空</option>'+
+        '<option value="观望"'+sel('观望',data.stance)+'>观望</option>'+
+        '</select>')+
+      field('分析逻辑','<textarea name="thesis" style="min-height:110px" placeholder="业务与财务、产业链位置、竞争格局、技术结构（如周线中枢位置、量能）、催化与风险…">'+esc(data.thesis||'')+'</textarea>')+
+      '<div class="row2">'+
+        field('支撑位','<input type="number" name="support" step="0.01" inputmode="decimal" placeholder="—" value="'+(data.support!=null&&data.support!==0?data.support:'')+'">')+
+        field('压力位','<input type="number" name="resistance" step="0.01" inputmode="decimal" placeholder="—" value="'+(data.resistance!=null&&data.resistance!==0?data.resistance:'')+'">')+
+      '</div>'+
+      field('目标价','<input type="number" name="target" step="0.01" inputmode="decimal" placeholder="—" value="'+(data.target!=null&&data.target!==0?data.target:'')+'">')+
+      field('失效条件（什么情况下认错）','<textarea name="invalid" placeholder="跌破某价位、逻辑被证伪、业绩不及预期…想清楚再买，比事后找理由强得多">'+esc(data.invalid||'')+'</textarea>')+
+      field('标签','<input type="text" name="tags" placeholder="逗号分隔，如：缠论，HBM，试错" value="'+esc(tagsText)+'">');
+  }else{
+    fields=
+      field('日期','<input type="date" name="date" value="'+esc(data.date)+'" required>')+
+      '<div class="row2">'+
+        field('代码','<input type="text" name="code" inputmode="numeric" maxlength="8" placeholder="600519" value="'+esc(data.code||'')+'">')+
+        field('名称','<input type="text" name="name" placeholder="贵州茅台" value="'+esc(data.name||'')+'">')+
+      '</div>'+
+      field('方向','<select name="side">'+
+        '<option value="buy"'+sel('buy',data.side||'buy')+'>买入</option>'+
+        '<option value="sell"'+sel('sell',data.side)+'>卖出</option>'+
+        '</select>')+
+      '<div class="row2">'+
+        field('成交价','<input type="number" name="price" step="0.001" inputmode="decimal" placeholder="0.000" value="'+(data.price!=null?data.price:'')+'">')+
+        field('数量（股）','<input type="number" name="qty" step="100" inputmode="numeric" placeholder="100" value="'+(data.qty!=null?data.qty:'')+'">')+
+      '</div>'+
+      '<div class="row2">'+
+        field('手续费','<input type="number" name="fee" step="0.01" inputmode="decimal" placeholder="0" value="'+(data.fee!=null?data.fee:'')+'">')+
+        field('持仓成本价','<input type="number" name="cost" step="0.001" inputmode="decimal" placeholder="卖出时填，算盈亏" value="'+(data.cost!=null?data.cost:'')+'">')+
+      '</div>'+
+      field('买卖理由','<textarea name="reason" style="min-height:100px" placeholder="为什么在这个时点、这个价格做这笔操作？依据是什么？错了在哪走？">'+esc(data.reason||'')+'</textarea>')+
+      field('主要依据','<select name="basis">'+
+        '<option value="技术面"'+sel('技术面',data.basis)+'>技术面</option>'+
+        '<option value="基本面"'+sel('基本面',data.basis)+'>基本面</option>'+
+        '<option value="消息面"'+sel('消息面',data.basis)+'>消息面</option>'+
+        '<option value="情绪"'+sel('情绪',data.basis)+'>情绪</option>'+
+        '<option value="计划内"'+sel('计划内',data.basis)+'>计划内</option>'+
+        '<option value="冲动下单"'+sel('冲动下单',data.basis)+'>冲动下单</option>'+
+        '</select>')+
+      field('事后复盘','<textarea name="review" placeholder="结果如何？判断对在哪、错在哪？下次怎么改？（卖出后回来补）">'+esc(data.review||'')+'</textarea>')+
+      field('标签','<input type="text" name="tags" placeholder="逗号分隔" value="'+esc(tagsText)+'">');
+  }
+
+  var tipText = type==='diary'
+    ? '日记的价值全在回头翻。写清楚当下的判断依据，别只写结论。'
+    : (type==='analysis'
+        ? '逻辑和失效条件写清楚——知道自己什么时候错了，比目标价更重要。'
+        : '理由写清楚。半年后你自己就是靠这些文字知道当时在想什么。');
+
+  openSheet(
+    '<div class="sheet-hd"><b>'+(it?'编辑':'新建')+TYPES[type]+'</b><button type="button" data-act="close">关闭</button></div>'+
+    '<form id="editForm" autocomplete="off">'+fields+
+      '<div class="tip">'+tipText+'</div>'+
+      '<button class="submit" type="submit">保存</button>'+
+      (it?'<button type="button" class="del-btn" data-act="del" data-id="'+it.id+'">删除这条记录</button>':'')+
+    '</form>'
+  );
+  var form=document.getElementById('editForm');
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    doSave(form,type,it?it.id:null);
+  });
+}
+
+function doSave(form,type,id){
+  var fd=new FormData(form);
+  function g(k){var v=fd.get(k);return typeof v==='string'?v.trim():'';}
+  var tags=g('tags').split(/[,，;；\s]+/).filter(Boolean).slice(0,8);
+  var item={type:type,date:g('date')||today(),tags:tags};
+
+  if(type==='diary'){
+    item.mood=Number(g('mood'))||0;
+    item.disc=Number(g('disc'))||0;
+    item.market=g('market');
+    item.action=g('action');
+    item.plan=g('plan');
+    if(!item.market&&!item.action&&!item.plan){toast('至少写一句吧');return;}
+  }else if(type==='analysis'){
+    item.code=g('code');item.name=g('name');item.stance=g('stance')||'观望';
+    item.thesis=g('thesis');item.invalid=g('invalid');
+    item.support=n(g('support'));item.resistance=n(g('resistance'));item.target=n(g('target'));
+    if(!item.code&&!item.name){toast('填个代码或名称');return;}
+  }else{
+    item.code=g('code');item.name=g('name');item.side=g('side')||'buy';
+    item.price=n(g('price'));item.qty=n(g('qty'));item.fee=n(g('fee'));item.cost=n(g('cost'));
+    item.reason=g('reason');item.basis=g('basis');item.review=g('review');
+    if(!item.price||!item.qty){toast('价格和数量要填');return;}
+    if(!item.code&&!item.name){toast('填个代码或名称');return;}
+  }
+
+  if(id){
+    var idx=-1;
+    for(var i=0;i<db.items.length;i++){if(db.items[i].id===id){idx=i;break;}}
+    if(idx>-1){
+      var old=db.items[idx];
+      item.id=old.id;item.createdAt=old.createdAt;item.updatedAt=Date.now();
+      db.items[idx]=item;
+    }
+  }else{
+    item.id=uid();item.createdAt=Date.now();item.updatedAt=Date.now();
+    db.items.push(item);
+  }
+  saveDb();closeSheet();render();
+  toast(id?'已更新':'已保存');
+}
+
+/* ---------- 备份 ---------- */
+function exportData(){
+  var json=JSON.stringify(db,null,2);
+  var name='投资日记备份-'+today()+'.json';
+  var file;
+  try{file=new File([json],name,{type:'application/json'});}catch(e){file=null;}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:'投资日记备份'}).catch(function(){});
+    return;
+  }
+  var blob=new Blob([json],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);if(a.parentNode)a.parentNode.removeChild(a);},4000);
+  toast('已生成备份文件');
+}
+
+function importData(txt){
+  var obj;
+  try{obj=JSON.parse(txt);}catch(e){alert('文件格式不对，不是本 App 导出的备份。');return;}
+  var list=(obj&&Array.isArray(obj.items))?obj.items:(Array.isArray(obj)?obj:null);
+  if(!list){alert('文件里没有记录数据。');return;}
+  if(!confirm('导入 '+list.length+' 条记录。同一条记录会被覆盖，其余保留。确定继续？'))return;
+  var map={};
+  db.items.forEach(function(it){map[it.id]=it;});
+  list.forEach(function(it){
+    if(!it||!it.type)return;
+    if(!it.id)it.id=uid();
+    map[it.id]=it;
+  });
+  db.items=Object.keys(map).map(function(k){return map[k];});
+  saveDb();render();
+  toast('已导入并合并');
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  var act=el.dataset.act;
+
+  if(act==='open'){
+    var item=null;
+    for(var i=0;i<db.items.length;i++){if(db.items[i].id===el.dataset.id){item=db.items[i];break;}}
+    if(item)openForm(item.type,item.id);
+  }else if(act==='tag'){
+    state.tag=el.dataset.tag||'';
+    render();
+  }else if(act==='close'){
+    closeSheet();
+  }else if(act==='new'){
+    var t=el.dataset.type;
+    closeSheet();
+    setTimeout(function(){openForm(t);},210);
+  }else if(act==='del'){
+    var did=el.dataset.id;
+    if(confirm('确定删除这条记录？删除后无法恢复。')){
+      db.items=db.items.filter(function(x){return x.id!==did;});
+      saveDb();closeSheet();render();toast('已删除');
+    }
+  }else if(act==='export'){
+    exportData();
+  }else if(act==='import'){
+    document.getElementById('impFile').click();
+  }else if(act==='clear'){
+    if(!db.items.length){toast('已经是空的了');return;}
+    if(!confirm('将删除全部 '+db.items.length+' 条记录，且无法恢复。建议先导出备份。继续？'))return;
+    if(!confirm('最后确认一次：真的清空？'))return;
+    db.items=[];saveDb();render();toast('已清空');
+  }
+});
+
+document.addEventListener('input',function(e){
+  if(e.target.id==='q'){
+    state.q=e.target.value.trim();
+    var l=document.getElementById('list');
+    if(l)l.innerHTML=listHtml(filtered());
+  }
+});
+
+document.getElementById('fab').addEventListener('click',openNewMenu);
+
+document.getElementById('tabbar').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-view]');
+  if(!b)return;
+  state.view=b.dataset.view;state.q='';state.tag='';
+  render();
+});
+
+document.getElementById('impFile').addEventListener('change',function(e){
+  var f=e.target.files[0];
+  if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){importData(String(r.result));e.target.value='';};
+  r.readAsText(f);
+});
+
+/* ---------- 启动 ---------- */
+render();
+
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>
