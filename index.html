@@ -123,6 +123,12 @@ form{padding:15px 18px 0}
 }
 .del-btn{width:100%;background:none;border:1px solid rgba(232,85,77,.35);color:#e8554d;border-radius:12px;padding:12px;font-size:14px;margin-bottom:10px}
 .tip{font-size:12px;color:#6f7a8c;padding:0 0 8px;line-height:1.6}
+.ac-list{display:none;margin:-6px 0 14px;background:#0d1220;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ac-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-bottom:1px solid #1a2130;font-size:14.5px}
+.ac-item:last-child{border-bottom:0}
+.ac-item:active{background:#1a2233}
+.ac-item b{font-weight:500;color:var(--txt)}
+.ac-item span{color:#8b93a1;font-size:13px;font-variant-numeric:tabular-nums;flex:0 0 auto}
 .newmenu{padding:14px 18px 6px}
 .newmenu button{
   display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
@@ -165,6 +171,7 @@ form{padding:15px 18px 0}
 
 <input type="file" id="impFile" accept="application/json,.json" hidden>
 
+<script src="stocks.js"></script>
 <script>
 (function(){
 'use strict';
@@ -181,6 +188,113 @@ function money(x){var v=Math.round(x*100)/100;return v.toLocaleString('zh-CN',{m
 function clip(s,len){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>len?s.slice(0,len)+'…':s;}
 function sel(v,cur){return String(v)===String(cur)?' selected':'';}
 function field(label,inner){return '<label class="f"><span class="fl">'+label+'</span>'+inner+'</label>';}
+
+/* ---------- 股票代码 / 名称 双向识别 ---------- */
+var STOCK_LIST=null;
+function stockList(){
+  if(STOCK_LIST)return STOCK_LIST;
+  var arr=[], seg=String(window.STOCK_DATA||'').split('|'), i, s;
+  for(i=0;i<seg.length;i++){
+    s=seg[i];
+    if(s.length>6)arr.push([s.slice(0,6),s.slice(6)]);
+  }
+  STOCK_LIST=arr;
+  return arr;
+}
+function acSearch(q,limit){
+  q=String(q||'').trim();
+  if(!q)return [];
+  var all=stockList(), pre=[], mid=[], i, nm, isNum=/^[0-9]+$/.test(q);
+  if(isNum){
+    for(i=0;i<all.length&&pre.length<limit;i++){
+      if(all[i][0].indexOf(q)===0)pre.push(all[i]);
+    }
+    return pre;
+  }
+  for(i=0;i<all.length;i++){
+    nm=all[i][1];
+    if(nm.indexOf(q)===0){ if(pre.length<limit)pre.push(all[i]); }
+    else if(mid.length<limit&&nm.indexOf(q)>-1){ mid.push(all[i]); }
+    if(pre.length>=limit&&mid.length>=limit)break;
+  }
+  return pre.concat(mid).slice(0,limit);
+}
+function setupAC(form){
+  var codeEl=form.querySelector('input[name="code"]');
+  var nameEl=form.querySelector('input[name="name"]');
+  var list=form.querySelector('[data-ac-list]');
+  if(!codeEl||!nameEl||!list)return;
+  var timer=null;
+  function hide(){list.style.display='none';list.innerHTML='';}
+  function render(q){
+    var res=acSearch(q,8), h='', i;
+    if(!res.length){hide();return;}
+    for(i=0;i<res.length;i++){
+      h+='<div class="ac-item" data-c="'+res[i][0]+'" data-n="'+esc(res[i][1])+'"><b>'+esc(res[i][1])+'</b><span>'+res[i][0]+'</span></div>';
+    }
+    list.innerHTML=h;
+    list.style.display='block';
+  }
+  function pick(it){
+    codeEl.value=it.getAttribute('data-c');
+    nameEl.value=it.getAttribute('data-n');
+    hide();
+  }
+  function onInput(ev){
+    var el=ev.target, v=String(el.value||'').trim();
+    clearTimeout(timer);
+    if(el===codeEl&&/^[0-9]{6}$/.test(v)){
+      var hit=acSearch(v,1)[0];
+      if(hit&&hit[0]===v){
+        if(!nameEl.value.trim())nameEl.value=hit[1];
+        hide();
+        return;
+      }
+    }
+    timer=setTimeout(function(){render(v);},100);
+  }
+  codeEl.addEventListener('input',onInput);
+  nameEl.addEventListener('input',onInput);
+  [codeEl,nameEl].forEach(function(el){
+    el.addEventListener('focus',function(){
+      var v=String(el.value||'').trim();
+      if(v&&!(el===codeEl&&/^[0-9]{6}$/.test(v)))render(v);
+    });
+    el.addEventListener('blur',function(){
+      setTimeout(function(){
+        hide();
+        if(el===nameEl){
+          var v=nameEl.value.trim();
+          if(v&&!codeEl.value.trim()){
+            var all=stockList(), i, hit=null, cnt=0;
+            for(i=0;i<all.length;i++){
+              if(all[i][1]===v){hit=all[i];cnt++;if(cnt>1)break;}
+            }
+            if(hit&&cnt===1)codeEl.value=hit[0];
+          }
+        }
+      },200);
+    });
+  });
+  list.addEventListener('mousedown',function(ev){
+    var t=ev.target, it=null;
+    while(t&&t!==list){
+      if(t.className&&String(t.className).indexOf('ac-item')>-1){it=t;break;}
+      t=t.parentNode;
+    }
+    if(!it)return;
+    ev.preventDefault();
+    pick(it);
+  });
+  list.addEventListener('click',function(ev){
+    var t=ev.target, it=null;
+    while(t&&t!==list){
+      if(t.className&&String(t.className).indexOf('ac-item')>-1){it=t;break;}
+      t=t.parentNode;
+    }
+    if(it)pick(it);
+  });
+}
 
 function loadDb(){
   try{
@@ -437,6 +551,7 @@ function openForm(type,id){
         field('代码','<input type="text" name="code" inputmode="numeric" maxlength="8" placeholder="600519" value="'+esc(data.code||'')+'">')+
         field('名称','<input type="text" name="name" placeholder="贵州茅台" value="'+esc(data.name||'')+'">')+
       '</div>'+
+      '<div class="ac-list" data-ac-list></div>'+
       field('当前观点','<select name="stance">'+
         '<option value="看多"'+sel('看多',data.stance)+'>看多</option>'+
         '<option value="看空"'+sel('看空',data.stance)+'>看空</option>'+
@@ -457,6 +572,7 @@ function openForm(type,id){
         field('代码','<input type="text" name="code" inputmode="numeric" maxlength="8" placeholder="600519" value="'+esc(data.code||'')+'">')+
         field('名称','<input type="text" name="name" placeholder="贵州茅台" value="'+esc(data.name||'')+'">')+
       '</div>'+
+      '<div class="ac-list" data-ac-list></div>'+
       field('方向','<select name="side">'+
         '<option value="buy"'+sel('buy',data.side||'buy')+'>买入</option>'+
         '<option value="sell"'+sel('sell',data.side)+'>卖出</option>'+
@@ -501,6 +617,7 @@ function openForm(type,id){
     ev.preventDefault();
     doSave(form,type,it?it.id:null);
   });
+  setupAC(form);
 }
 
 function doSave(form,type,id){
