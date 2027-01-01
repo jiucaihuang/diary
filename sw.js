@@ -1,4 +1,4 @@
-const CACHE = 'stockdiary-v2';
+const CACHE = 'stockdiary-v3';
 const ASSETS = ['./', './index.html', './stocks.js', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
